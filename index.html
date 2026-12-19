@@ -1099,6 +1099,142 @@
       border-color: rgba(245, 158, 11, 0.25);
     }
 
+
+    .upg-wheel-wrap {
+      position: relative;
+      width: 248px;
+      height: 248px;
+      margin: 4px auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .upg-wheel-svg {
+      width: 248px;
+      height: 248px;
+      display: block;
+    }
+    .upg-pointer-group {
+      transform-origin: 124px 124px;
+      transition: transform 2.5s cubic-bezier(0.12, 0.86, 0.2, 1);
+    }
+    .upg-wheel-center {
+      position: absolute;
+      inset: 52px;
+      border-radius: 999px;
+      background: #0c0d10;
+      border: 1px solid rgba(255,255,255,0.09);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 2px;
+      pointer-events: none;
+    }
+    .upg-pct {
+      font-size: 36px;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: #fff;
+    }
+    .upg-mult {
+      font-size: 15px;
+      font-weight: 800;
+      color: #22c55e;
+    }
+    .upg-delta {
+      font-size: 13px;
+      font-weight: 800;
+      color: #f87171;
+      min-height: 18px;
+    }
+    .upg-delta.win { color: #22c55e; }
+    .upg-status-text {
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      min-height: 36px;
+      line-height: 1.35;
+    }
+    .upg-box {
+      background: #14161a;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 18px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .upg-row-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .upg-slider {
+      width: 100%;
+      accent-color: #22c55e;
+      cursor: pointer;
+      height: 6px;
+    }
+    .upg-chips {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    .upg-chip {
+      border: 1px solid rgba(255,255,255,0.08);
+      background: #1d2026;
+      color: #38bdf8;
+      border-radius: 999px;
+      padding: 8px 6px;
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .upg-chip.active {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: #22c55e;
+      color: #4ade80;
+    }
+    .upg-bet-input {
+      width: 100%;
+      background: #0d0e11;
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 14px;
+      padding: 12px 14px;
+      color: #fff;
+      font-size: 20px;
+      font-weight: 800;
+      outline: none;
+    }
+    .upg-payout-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      padding-top: 4px;
+    }
+    .upg-go-btn {
+      width: 100%;
+      border: 0;
+      border-radius: 16px;
+      padding: 15px 18px;
+      background: linear-gradient(90deg, #22c55e 0%, #0a84ff 100%);
+      color: #fff;
+      font-size: 17px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 8px 24px rgba(16, 185, 129, 0.25);
+    }
+    .upg-go-btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
   </style>
 </head>
 <body>
@@ -1576,6 +1712,69 @@
       </div>
       <div id="autoSellList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <button class="btn-primary" id="saveAutoSellBtn" type="button">Сохранить</button>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modal-upgrade">
+    <div class="modal-sheet" style="background:#07080a;">
+      <div class="modal-head" style="background:#07080a;">
+        <strong style="font-size:18px;">🎯 Апгрейд</strong>
+        <button class="close-btn" data-close="modal-upgrade" type="button">✕</button>
+      </div>
+
+      <div class="upg-wheel-wrap">
+        <svg class="upg-wheel-svg" viewBox="0 0 248 248" aria-hidden="true">
+          <circle cx="124" cy="124" r="102" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="14" />
+          <circle id="upgWinArc" cx="124" cy="124" r="102" fill="none" stroke="#22c55e" stroke-width="14"
+            stroke-linecap="round" stroke-dasharray="0 641" transform="rotate(-90 124 124)" />
+          <g id="upgTicks"></g>
+          <g id="upgPointerGroup" class="upg-pointer-group">
+            <line x1="124" y1="12" x2="124" y2="34" stroke="#ef4444" stroke-width="4" stroke-linecap="round" />
+            <polygon points="103,24 114,18 114,30" fill="#f9fafb" />
+          </g>
+        </svg>
+        <div class="upg-wheel-center">
+          <div class="upg-pct" id="upgCenterPct">1%</div>
+          <div class="upg-mult" id="upgCenterMult">×95,0</div>
+          <div class="upg-delta" id="upgCenterDelta"></div>
+        </div>
+      </div>
+
+      <div class="upg-status-text" id="upgStatusText">Выберите шанс и ставку — рулетка крутится по кругу от 0 до 100</div>
+
+      <div class="upg-box">
+        <div class="upg-row-head">
+          <span>Шанс</span>
+          <strong style="color:#fff;font-size:15px;" id="upgChanceLabel">1%</strong>
+        </div>
+        <input class="upg-slider" id="upgChanceSlider" type="range" min="1" max="80" step="1" value="1" />
+        <div class="upg-chips" id="upgChanceChips">
+          <button class="upg-chip" data-upg-chance="10" type="button">10%</button>
+          <button class="upg-chip" data-upg-chance="25" type="button">25%</button>
+          <button class="upg-chip" data-upg-chance="50" type="button">50%</button>
+          <button class="upg-chip" data-upg-chance="75" type="button">75%</button>
+        </div>
+      </div>
+
+      <div class="upg-box">
+        <div class="upg-row-head">
+          <span>Ставка</span>
+          <span id="upgMaxLabel">максимум 75 737 ₽</span>
+        </div>
+        <input class="upg-bet-input" id="upgBetInput" type="number" min="100" step="100" value="10000" />
+        <div class="upg-chips" id="upgBetChips">
+          <button class="upg-chip" data-upg-bet="half" type="button">½</button>
+          <button class="upg-chip" data-upg-bet="x2" type="button">×2</button>
+          <button class="upg-chip" data-upg-bet="25p" type="button">25%</button>
+          <button class="upg-chip" data-upg-bet="max" type="button">Макс</button>
+        </div>
+        <div class="upg-payout-row">
+          <span style="color:var(--muted);">Выигрыш</span>
+          <strong style="color:#22c55e;font-size:17px;" id="upgPayoutLabel">950 000 ₽</strong>
+        </div>
+      </div>
+
+      <button class="upg-go-btn" id="upgSpinBtn" type="button">🎯 Апгрейд</button>
     </div>
   </div>
 
@@ -4256,24 +4455,171 @@
           `);
         });
 
+        let upgChance = 1;
+        let upgSpinning = false;
+        let upgPointerAngle = 0;
+
+        (function buildUpgTicks() {
+          const g = document.getElementById('upgTicks');
+          if (!g) return;
+          const parts = [];
+          for (let i = 0; i < 60; i++) {
+            const ang = (i / 60) * 360;
+            const major = i % 5 === 0;
+            const r1 = 114;
+            const r2 = major ? 121 : 118;
+            parts.push(`<line x1="124" y1="${124 - r1}" x2="124" y2="${124 - r2}" stroke="rgba(255,255,255,${major ? '0.35' : '0.16'})" stroke-width="${major ? '2' : '1'}" transform="rotate(${ang} 124 124)" />`);
+          }
+          g.innerHTML = parts.join('');
+        })();
+
+        function getUpgMultiplier(pct) {
+          const mult = (95 / Math.max(1, pct));
+          return Math.max(1.05, Math.round(mult * 10) / 10);
+        }
+
+        function getUpgMaxBet() {
+          return Math.max(100, Math.min(state.balance, Math.max(75737, Math.round(state.balance * 0.5))));
+        }
+
+        function renderUpgradeModal(rollResult) {
+          const maxBet = Math.max(0, state.balance);
+          const slider = document.getElementById('upgChanceSlider');
+          const input = document.getElementById('upgBetInput');
+          let bet = Math.max(0, Number(input.value) || 0);
+          if (bet > maxBet) bet = maxBet;
+
+          const mult = getUpgMultiplier(upgChance);
+          const payout = Math.round(bet * mult);
+          const circ = 2 * Math.PI * 102;
+          const winLen = (upgChance / 100) * circ;
+
+          slider.value = String(upgChance);
+          document.getElementById('upgChanceLabel').textContent = `${upgChance}%`;
+          document.getElementById('upgCenterPct').textContent = `${upgChance}%`;
+          document.getElementById('upgCenterMult').textContent = `×${mult.toFixed(1).replace('.', ',')}`;
+          document.getElementById('upgMaxLabel').textContent = `максимум ${formatRub(maxBet)}`;
+          document.getElementById('upgPayoutLabel').textContent = formatRub(payout);
+
+          const arc = document.getElementById('upgWinArc');
+          if (arc) arc.setAttribute('stroke-dasharray', `${winLen.toFixed(1)} ${circ.toFixed(1)}`);
+
+          document.querySelectorAll('#upgChanceChips .upg-chip').forEach(btn => {
+            btn.classList.toggle('active', Number(btn.dataset.upgChance) === upgChance);
+          });
+
+          const deltaEl = document.getElementById('upgCenterDelta');
+          const statusEl = document.getElementById('upgStatusText');
+          if (rollResult) {
+            deltaEl.textContent = rollResult.won ? `+${formatRub(rollResult.payout)}` : `-${formatRub(rollResult.bet)}`;
+            deltaEl.classList.toggle('win', rollResult.won);
+            const rolledStr = rollResult.rolled.toFixed(1).replace('.', ',');
+            if (rollResult.won) {
+              statusEl.innerHTML = `Выпало <strong style="color:#22c55e;">${rolledStr}</strong> из 100 · меньше ${upgChance} — <strong style="color:#22c55e;">попадание!</strong>`;
+            } else {
+              statusEl.innerHTML = `Выпало <strong style="color:#f87171;">${rolledStr}</strong> из 100 · для выигрыша нужно меньше ${upgChance} — мимо`;
+            }
+          } else {
+            deltaEl.textContent = '';
+            deltaEl.classList.remove('win');
+            statusEl.textContent = `Выберите шанс и ставку · для выигрыша нужно меньше ${upgChance} из 100`;
+          }
+
+          const spinBtn = document.getElementById('upgSpinBtn');
+          spinBtn.disabled = upgSpinning || bet <= 0 || bet > state.balance;
+        }
+
         document.getElementById('upgradeBtn').addEventListener('click', () => {
-          const car = state.garageCars[state.equippedIndex];
-          if (!car) {
-            showToast('Нет активного авто в слоте');
+          const input = document.getElementById('upgBetInput');
+          if (!Number(input.value)) {
+            input.value = String(Math.min(10000, Math.max(100, state.balance)));
+          }
+          renderUpgradeModal(null);
+          document.getElementById('modal-upgrade').classList.add('active');
+        });
+
+        document.getElementById('upgChanceSlider').addEventListener('input', (e) => {
+          if (upgSpinning) return;
+          upgChance = Math.max(1, Math.min(80, Number(e.target.value) || 1));
+          renderUpgradeModal(null);
+        });
+
+        document.getElementById('upgChanceChips').addEventListener('click', (e) => {
+          if (upgSpinning) return;
+          const btn = e.target.closest('[data-upg-chance]');
+          if (!btn) return;
+          upgChance = Number(btn.dataset.upgChance) || 10;
+          renderUpgradeModal(null);
+        });
+
+        document.getElementById('upgBetInput').addEventListener('input', () => {
+          if (!upgSpinning) renderUpgradeModal(null);
+        });
+
+        document.getElementById('upgBetChips').addEventListener('click', (e) => {
+          if (upgSpinning) return;
+          const btn = e.target.closest('[data-upg-bet]');
+          if (!btn) return;
+          const input = document.getElementById('upgBetInput');
+          const cur = Number(input.value) || 0;
+          const mode = btn.dataset.upgBet;
+          let next = cur;
+          if (mode === 'half') next = Math.max(100, Math.floor(cur / 2));
+          if (mode === 'x2') next = Math.min(state.balance, cur * 2);
+          if (mode === '25p') next = Math.max(100, Math.floor(state.balance * 0.25));
+          if (mode === 'max') next = state.balance;
+          input.value = String(Math.max(0, next));
+          renderUpgradeModal(null);
+        });
+
+        document.getElementById('upgSpinBtn').addEventListener('click', () => {
+          if (upgSpinning) return;
+          const input = document.getElementById('upgBetInput');
+          const bet = Math.floor(Number(input.value) || 0);
+          if (bet <= 0 || bet > state.balance) {
+            showToast('Некорректная ставка');
             return;
           }
-          if (Math.random() < 0.5) {
-            car.price = Math.round((car.price || 100000) * 1.5);
-            renderGarage();
-            saveState();
-            showToast(`Успех! ${car.name} подорожал на 50%`);
-          } else {
-            state.garageCars.splice(state.equippedIndex, 1);
-            state.equippedIndex = 0;
-            renderGarage();
-            saveState();
-            showToast('Апгрейд не удался — авто потеряно');
+          upgSpinning = true;
+          state.balance -= bet;
+          renderTopbar();
+          renderCaseControls();
+          renderUpgradeModal(null);
+
+          const rolled = Math.round(Math.random() * 1000) / 10;
+          const won = rolled < upgChance;
+          const mult = getUpgMultiplier(upgChance);
+          const payout = won ? Math.round(bet * mult) : 0;
+
+          const targetAngleInTurn = (rolled / 100) * 360;
+          const curMod = ((upgPointerAngle % 360) + 360) % 360;
+          const deltaTurn = ((targetAngleInTurn - curMod) + 360) % 360;
+          upgPointerAngle += 360 * 5 + deltaTurn;
+
+          const ptr = document.getElementById('upgPointerGroup');
+          if (ptr) {
+            ptr.style.transition = 'transform 2.5s cubic-bezier(0.12, 0.86, 0.2, 1)';
+            ptr.style.transform = `rotate(${upgPointerAngle}deg)`;
           }
+
+          document.getElementById('upgStatusText').textContent = 'Рулетка крутится...';
+
+          setTimeout(() => {
+            if (won) {
+              state.balance += payout;
+              addXp(25);
+              showToast(`Апгрейд успешен! +${formatRub(payout)}`);
+            } else {
+              addXp(5);
+              showToast(`Мимо · -${formatRub(bet)}`);
+            }
+            upgSpinning = false;
+            renderTopbar();
+            renderCaseControls();
+            renderMenuStats();
+            saveState();
+            renderUpgradeModal({ won, rolled, bet, payout });
+          }, 2550);
         });
 
         document.getElementById('collectionBtn').addEventListener('click', () => {
